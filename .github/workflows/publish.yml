@@ -1,0 +1,40 @@
+name: Verify and publish signed Stabil Video 1.1.0
+on:
+  push:
+    branches: [dist/android-v1.1.0]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: source
+          ref: 7299470790113e6a93e52ca8f27d82887c8feb6f
+          persist-credentials: false
+      - name: Check published public key, release package and checksum
+        run: |
+          echo "1db6ee0a71291a45027ed9a9111e0f0b1e765dd524fd1e69a135946daf8295e5  StabilVideo.apk" | sha256sum -c -
+          sha256sum -c SHA256SUMS.txt
+          cmp release-cert.sha256 source/android/release-cert.sha256
+          export PATH="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1):$PATH"
+          source/scripts/verify-apk.sh StabilVideo.apk
+  publish:
+    runs-on: ubuntu-latest
+    needs: verify
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish only signed APK and checksum for the matching source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.1.0 --repo "$GITHUB_REPOSITORY" --target 7299470790113e6a93e52ca8f27d82887c8feb6f \
+            --title 'Stabil Video 1.1.0 · Android' --notes-file RELEASE.md StabilVideo.apk SHA256SUMS.txt
