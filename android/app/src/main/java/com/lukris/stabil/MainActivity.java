@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
         box.setGravity(Gravity.CENTER);
         box.setPadding(48, 48, 48, 48);
         status = new TextView(this);
-        status.setText("Pilih video. Proses berjalan otomatis.");
+        status.setText("Pilih satu video. Pemrosesan berlangsung di perangkat tanpa mengunggah video.");
         status.setGravity(Gravity.CENTER);
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         pick = new Button(this);
@@ -61,13 +61,17 @@ public class MainActivity extends Activity {
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(i);
         });
-        if (!Python.isStarted()) Python.start(new AndroidPlatform(this));
+
     }
 
     @Override
     protected void onActivityResult(int request, int code, Intent data) {
         if (request != 1 || code != RESULT_OK || data == null) return;
         Uri source = data.getData();
+        if (source == null || !"content".equals(source.getScheme())) {
+            show(0, "Pilih video dari pemilih berkas Android.");
+            return;
+        }
         pick.setEnabled(false);
         play.setEnabled(false);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -85,7 +89,8 @@ public class MainActivity extends Activity {
         File temp = new File(getCacheDir(), "hasil.mp4");
         Encoder encoder = null;
         try {
-            show(0, "Memulai...");
+            show(0, "Menyiapkan stabilizer di perangkat...");
+            if (!Python.isStarted()) Python.start(new AndroidPlatform(getApplicationContext()));
             MediaMetadataRetriever meta = new MediaMetadataRetriever();
             meta.setDataSource(this, source);
             int rotation = number(meta.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION), 0);

@@ -3,3 +3,18 @@ build/
 dist/
 *.spec
 .gradle/
+
+# Signing keys and machine-local credentials never belong in Git.
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.key
+*.pem
+*.pass
+*.apk
+*.aab
+*.idsig
+.env*
+local.properties
+keystore.properties
