@@ -1,0 +1,24 @@
+name: Stabilkan video yang diunggah
+on:
+  push:
+    paths: ['videos/**']
+jobs:
+  proses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -r desktop/requirements.txt
+      - name: Proses semua video
+        run: |
+          mkdir -p hasil
+          shopt -s nullglob nocaseglob
+          for f in videos/*.{mp4,mov,mkv,webm,avi}; do
+            n=$(basename "${f%.*}")
+            python desktop/app.py "$f" "hasil/${n}_stabil.mp4"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-stabil
+          path: hasil/*.mp4
